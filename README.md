@@ -395,4 +395,4 @@ This project is licensed under the MIT License.
 
 ---
 
-**Built with ❤️ for InnoBYTES — Project SCR845NGFF**
+**Built by Sudev Krishna for InnoBYTES — Project SCR845NGFF**
