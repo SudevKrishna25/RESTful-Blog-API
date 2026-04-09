@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── User Model ────────────────────────────────────────────────
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  username      String    @unique @db.VarChar(50)
+  email         String    @unique @db.VarChar(255)
+  password_hash String    @db.VarChar(255)
+  role          Role      @default(USER)
+  created_at    DateTime  @default(now()) @db.Timestamptz()
+
+  // Relations
+  posts         Post[]
+  comments      Comment[]
+
+  @@map("users")
+}
+
+// ─── Post Model ────────────────────────────────────────────────
+model Post {
+  id         String    @id @default(uuid()) @db.Uuid
+  title      String    @db.VarChar(255)
+  content    String    @db.Text
+  author_id  String    @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz()
+  updated_at DateTime  @updatedAt @db.Timestamptz()
+
+  // Relations
+  author     User      @relation(fields: [author_id], references: [id], onDelete: Cascade)
+  comments   Comment[]
+
+  // Indexes
+  @@index([author_id])
+  @@index([title])
+  @@index([created_at])
+
+  @@map("posts")
+}
+
+// ─── Comment Model ─────────────────────────────────────────────
+model Comment {
+  id         String   @id @default(uuid()) @db.Uuid
+  post_id    String   @db.Uuid
+  content    String   @db.Text
+  author_id  String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz()
+
+  // Relations
+  post       Post     @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  author     User     @relation(fields: [author_id], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([post_id])
+  @@index([author_id])
+
+  @@map("comments")
+}
+
+// ─── Enums ─────────────────────────────────────────────────────
+enum Role {
+  USER
+  ADMIN
+}
